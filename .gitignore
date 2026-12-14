@@ -1,0 +1,8 @@
+SKILL.md
+node_modules/
+.next/
+data/
+*.db
+__pycache__/
+*.pyc
+.coverage

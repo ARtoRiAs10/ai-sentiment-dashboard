@@ -1,18 +1,17 @@
-import json
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List, Optional
 
 from app.core.database import get_db
+from app.security import require_api_key
 from app.services.trends import trend_service
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_api_key)])
 
 
 @router.post("/generate")
 async def generate_trend(
     topic: str = Query(...),
-    source: Optional[str] = Query(None),
+    source: str | None = Query(None),
     db: AsyncSession = Depends(get_db),
 ):
     """Generate an AI-powered trend summary for a topic."""
@@ -32,7 +31,7 @@ async def generate_trend(
             "created_at": trend.created_at,
         }
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from None
 
 
 @router.get("/")

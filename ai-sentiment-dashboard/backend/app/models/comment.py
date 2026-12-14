@@ -1,16 +1,18 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, Text, Enum
+from enum import StrEnum
+
+from sqlalchemy import Column, DateTime, Float, Integer, String, Text
 from sqlalchemy.sql import func
-import enum
+
 from app.core.database import Base
 
 
-class SentimentLabel(str, enum.Enum):
+class SentimentLabel(StrEnum):
     POSITIVE = "positive"
     NEGATIVE = "negative"
     NEUTRAL = "neutral"
 
 
-class SourcePlatform(str, enum.Enum):
+class SourcePlatform(StrEnum):
     TWITTER = "twitter"
     REDDIT = "reddit"
     YOUTUBE = "youtube"
@@ -29,8 +31,8 @@ class Comment(Base):
 
     sentiment = Column(String(20), nullable=True)
     sentiment_score = Column(Float, nullable=True)  # -1.0 to 1.0
-    confidence = Column(Float, nullable=True)       # 0.0 to 1.0
-    emotions = Column(Text, nullable=True)          # JSON string
+    confidence = Column(Float, nullable=True)  # 0.0 to 1.0
+    emotions = Column(Text, nullable=True)  # JSON string
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     analyzed_at = Column(DateTime(timezone=True), nullable=True)
