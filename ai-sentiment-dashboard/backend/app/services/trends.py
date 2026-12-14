@@ -1,7 +1,7 @@
 import json
-from typing import List, Optional
+
+from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc
 
 from app.models.comment import Comment
 from app.models.trend import Trend
@@ -10,7 +10,7 @@ from app.services.openrouter import openrouter_service
 
 class TrendService:
     async def generate_trend_summary(
-        self, db: AsyncSession, topic: str, source: Optional[str] = None
+        self, db: AsyncSession, topic: str, source: str | None = None
     ) -> Trend:
         q = select(Comment).where(Comment.topic == topic, Comment.sentiment.isnot(None))
         if source:
@@ -46,13 +46,11 @@ class TrendService:
         await db.refresh(trend)
         return trend
 
-    async def get_trends(self, db: AsyncSession, limit: int = 20) -> List[Trend]:
-        result = await db.execute(
-            select(Trend).order_by(desc(Trend.created_at)).limit(limit)
-        )
+    async def get_trends(self, db: AsyncSession, limit: int = 20) -> list[Trend]:
+        result = await db.execute(select(Trend).order_by(desc(Trend.created_at)).limit(limit))
         return list(result.scalars().all())
 
-    def parse_keywords(self, trend: Trend) -> List[str]:
+    def parse_keywords(self, trend: Trend) -> list[str]:
         try:
             return json.loads(trend.keywords) if trend.keywords else []
         except Exception:

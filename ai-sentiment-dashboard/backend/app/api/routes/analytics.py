@@ -1,16 +1,16 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Optional
 
 from app.core.database import get_db
+from app.security import require_api_key
 from app.services.analytics import analytics_service
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_api_key)])
 
 
 @router.get("/overview")
 async def get_overview(
-    topic: Optional[str] = Query(None),
+    topic: str | None = Query(None),
     db: AsyncSession = Depends(get_db),
 ):
     """Get overall sentiment statistics."""
@@ -20,7 +20,7 @@ async def get_overview(
 @router.get("/timeseries")
 async def get_time_series(
     hours: int = Query(24, ge=1, le=168),
-    topic: Optional[str] = Query(None),
+    topic: str | None = Query(None),
     db: AsyncSession = Depends(get_db),
 ):
     """Get sentiment time series data."""

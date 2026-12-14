@@ -1,14 +1,16 @@
 import asyncio
 import json
-from datetime import datetime
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.security import require_api_key
 from app.services.analytics import analytics_service
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_api_key)])
 
 
 async def event_generator(db: AsyncSession):
@@ -21,7 +23,7 @@ async def event_generator(db: AsyncSession):
 
             payload = {
                 "type": "analytics_update",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(UTC).replace(tzinfo=None).isoformat(),
                 "overview": overview,
                 "recent_timeseries": series[-5:] if series else [],
                 "sources": sources,

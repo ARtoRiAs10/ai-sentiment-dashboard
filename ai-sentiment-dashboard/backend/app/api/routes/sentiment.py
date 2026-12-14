@@ -1,13 +1,12 @@
-import json
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List, Optional
 
 from app.core.database import get_db
+from app.security import require_api_key
 from app.services.sentiment import sentiment_service
-from app.utils.schemas import CommentInput, BatchCommentInput, CommentResponse
+from app.utils.schemas import BatchCommentInput, CommentInput, CommentResponse
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_api_key)])
 
 
 @router.post("/analyze", response_model=CommentResponse)
@@ -34,7 +33,7 @@ async def analyze_comment(
     return data
 
 
-@router.post("/analyze/batch", response_model=List[CommentResponse])
+@router.post("/analyze/batch", response_model=list[CommentResponse])
 async def analyze_batch(
     payload: BatchCommentInput,
     db: AsyncSession = Depends(get_db),
@@ -43,30 +42,44 @@ async def analyze_batch(
     results = await sentiment_service.analyze_batch_and_store(db, payload.comments)
     return [
         {
-            "id": r.id, "text": r.text, "source": r.source, "author": r.author,
-            "topic": r.topic, "sentiment": r.sentiment, "sentiment_score": r.sentiment_score,
-            "confidence": r.confidence, "emotions": sentiment_service.parse_emotions(r),
-            "created_at": r.created_at, "analyzed_at": r.analyzed_at,
+            "id": r.id,
+            "text": r.text,
+            "source": r.source,
+            "author": r.author,
+            "topic": r.topic,
+            "sentiment": r.sentiment,
+            "sentiment_score": r.sentiment_score,
+            "confidence": r.confidence,
+            "emotions": sentiment_service.parse_emotions(r),
+            "created_at": r.created_at,
+            "analyzed_at": r.analyzed_at,
         }
         for r in results
     ]
 
 
-@router.get("/recent", response_model=List[CommentResponse])
+@router.get("/recent", response_model=list[CommentResponse])
 async def get_recent_comments(
-    limit: int = 50,
-    topic: Optional[str] = None,
-    source: Optional[str] = None,
+    limit: int = Query(50, ge=1, le=200),
+    topic: str | None = None,
+    source: str | None = None,
     db: AsyncSession = Depends(get_db),
 ):
     """Get recently analyzed comments."""
     comments = await sentiment_service.get_recent(db, limit=limit, topic=topic, source=source)
     return [
         {
-            "id": c.id, "text": c.text, "source": c.source, "author": c.author,
-            "topic": c.topic, "sentiment": c.sentiment, "sentiment_score": c.sentiment_score,
-            "confidence": c.confidence, "emotions": sentiment_service.parse_emotions(c),
-            "created_at": c.created_at, "analyzed_at": c.analyzed_at,
+            "id": c.id,
+            "text": c.text,
+            "source": c.source,
+            "author": c.author,
+            "topic": c.topic,
+            "sentiment": c.sentiment,
+            "sentiment_score": c.sentiment_score,
+            "confidence": c.confidence,
+            "emotions": sentiment_service.parse_emotions(c),
+            "created_at": c.created_at,
+            "analyzed_at": c.analyzed_at,
         }
         for c in comments
     ]

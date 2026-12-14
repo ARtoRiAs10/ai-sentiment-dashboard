@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, Text
+from sqlalchemy import Column, DateTime, Float, Integer, String, Text
 from sqlalchemy.sql import func
+
 from app.core.database import Base
 
 
@@ -9,7 +10,7 @@ class Trend(Base):
     id = Column(Integer, primary_key=True, index=True)
     topic = Column(String(200), nullable=False)
     summary = Column(Text, nullable=True)
-    keywords = Column(Text, nullable=True)          # JSON string list
+    keywords = Column(Text, nullable=True)  # JSON string list
     sentiment_avg = Column(Float, nullable=True)
     positive_pct = Column(Float, nullable=True)
     negative_pct = Column(Float, nullable=True)
