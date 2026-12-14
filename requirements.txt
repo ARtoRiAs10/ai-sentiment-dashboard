@@ -1,0 +1,4 @@
+# Streamlit Cloud playground only (ai-sentiment-dashboard/streamlit_app.py).
+# Production frontend is Next.js (ai-sentiment-dashboard/frontend, Vercel).
+streamlit>=1.51.0
+httpx>=0.29.0
