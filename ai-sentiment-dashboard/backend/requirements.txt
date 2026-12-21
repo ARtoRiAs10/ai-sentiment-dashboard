@@ -1,5 +1,5 @@
 # Runtime only. Python 3.11-3.12. Dev/test tools: requirements-dev.txt
-fastapi==0.168.0
+fastapi==0.168.3
 uvicorn[standard]==0.56.0
 sqlalchemy[asyncio]==2.1.10  # [asyncio] extra pulls greenlet, required by create_async_engine
 aiosqlite==0.22.1
